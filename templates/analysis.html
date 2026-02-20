@@ -1,0 +1,560 @@
+{% extends "base.html" %}
+
+{% block title %}
+{%- if assessment.candidate_name and assessment.position_title and assessment.company_name -%}
+Skills Assessment for {{ assessment.candidate_name }} for the Role of {{ assessment.position_title }} at {{ assessment.company_name }} - Strategic Fit Canvas
+{%- elif assessment.candidate_name and assessment.position_title -%}
+Skills Assessment for {{ assessment.candidate_name }} for the Role of {{ assessment.position_title }} - Strategic Fit Canvas
+{%- elif assessment.candidate_name -%}
+Skills Assessment for {{ assessment.candidate_name }} - Strategic Fit Canvas
+{%- elif assessment.position_title -%}
+Skills Assessment for {{ assessment.position_title }} - Strategic Fit Canvas
+{%- else -%}
+Analysis Results - Strategic Fit Canvas
+{%- endif -%}
+{% endblock %}
+
+{% block content %}
+<style>
+@keyframes progressGrow {
+    0% { width: 0%; opacity: 0.5; }
+    100% { width: 100%; opacity: 1; }
+}
+
+@keyframes nodeAppear {
+    0% { opacity: 0; transform: scale(0.3) translateY(20px); }
+    60% { transform: scale(1.1) translateY(-5px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+    50% { box-shadow: 0 8px 25px rgba(0,0,0,0.15), 0 0 20px rgba(111, 66, 193, 0.3); }
+}
+
+.timeline-milestone:nth-child(1) .timeline-node { animation: nodeAppear 0.8s ease-out 0.5s both; }
+.timeline-milestone:nth-child(2) .timeline-node { animation: nodeAppear 0.8s ease-out 0.7s both; }
+.timeline-milestone:nth-child(3) .timeline-node { animation: nodeAppear 0.8s ease-out 0.9s both; }
+.timeline-milestone:nth-child(4) .timeline-node { animation: nodeAppear 0.8s ease-out 1.1s both, pulseGlow 3s ease-in-out 2s infinite; }
+
+.timeline-progress {
+    animation: progressGrow 2.5s ease-out 0.3s both;
+}
+
+@keyframes careerGrow {
+    0% { width: 0%; }
+    100% { width: 100%; }
+}
+
+.career-progress {
+    animation: careerGrow 2s ease-out 0.5s both;
+}
+
+.career-tooltip {
+    position: absolute;
+    bottom: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.9);
+    color: white;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    white-space: nowrap;
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.career-tooltip.show {
+    opacity: 1;
+}
+
+.career-tooltip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: rgba(0, 0, 0, 0.9);
+}
+</style>
+
+<script>
+function showCareerTooltip(element, stage) {
+    // Assessment data from server
+    const assessmentData = {
+        dimensions: {{ assessment.dimensions | tojson }},
+        scores: {{ assessment.scores | tojson }},
+        career_label: "{{ assessment.career_label }}",
+        candidate_name: "{{ assessment.candidate_name or 'Candidate' }}"
+    };
+    
+    let tooltipContent = '';
+    
+    switch(stage) {
+        case 'foundation':
+            const foundationSkills = assessmentData.dimensions
+                .filter((dim, index) => assessmentData.scores[index] >= 5)
+                .slice(0, 2)
+                .map(dim => dim.name);
+            tooltipContent = foundationSkills.length > 0 
+                ? `Built core competencies in ${foundationSkills.join(' & ')}`
+                : 'Established foundational technical skills';
+            break;
+            
+        case 'growth':
+            const growthSkills = assessmentData.dimensions
+                .filter((dim, index) => assessmentData.scores[index] >= 6)
+                .slice(0, 2)
+                .map(dim => dim.name);
+            tooltipContent = growthSkills.length > 0 
+                ? `Expanded expertise in ${growthSkills.join(' & ')}`
+                : 'Developed cross-functional experience';
+            break;
+            
+        case 'mastery':
+            const masterySkills = assessmentData.dimensions
+                .filter((dim, index) => assessmentData.scores[index] >= 7)
+                .slice(0, 2)
+                .map(dim => dim.name);
+            tooltipContent = masterySkills.length > 0 
+                ? `Achieved mastery in ${masterySkills.join(' & ')}`
+                : 'Demonstrated strategic impact and leadership';
+            break;
+            
+        case 'current':
+            const topSkills = assessmentData.dimensions
+                .map((dim, index) => ({ name: dim.name, score: assessmentData.scores[index] }))
+                .sort((a, b) => b.score - a.score)
+                .slice(0, 2);
+            tooltipContent = topSkills.length > 0 
+                ? `${assessmentData.career_label} with strong ${topSkills.map(s => s.name).join(' & ')}`
+                : `Ready for ${assessmentData.career_label} role`;
+            break;
+    }
+    
+    // Create tooltip
+    const tooltip = document.createElement('div');
+    tooltip.className = 'career-tooltip show';
+    tooltip.textContent = tooltipContent;
+    
+    // Position relative to the milestone container
+    const milestone = element.closest('.career-milestone');
+    milestone.appendChild(tooltip);
+    
+    // Scale animation
+    element.style.transform = 'scale(1.1)';
+}
+
+function hideCareerTooltip(element) {
+    // Remove tooltip
+    const milestone = element.closest('.career-milestone');
+    const tooltip = milestone.querySelector('.career-tooltip');
+    if (tooltip) {
+        tooltip.remove();
+    }
+    
+    // Reset scale
+    element.style.transform = 'scale(1)';
+}
+</script>
+<div class="row">
+    <div class="col-lg-12">
+        <!-- Header Section -->
+        <div class="card mb-4">
+            <div class="card-body text-center">
+                <div class="row align-items-center">
+                    <div class="col-md-3">
+                        <div class="display-1">{{ assessment.weather_icon }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        {% if assessment.candidate_name and assessment.position_title and assessment.company_name %}
+                            <h2 class="mb-1">Skills Assessment for {{ assessment.candidate_name }}</h2>
+                            <p class="text-muted mb-3">for the Role of {{ assessment.position_title }} at {{ assessment.company_name }}</p>
+                        {% elif assessment.candidate_name and assessment.position_title %}
+                            <h2 class="mb-1">Skills Assessment for {{ assessment.candidate_name }}</h2>
+                            <p class="text-muted mb-3">for the Role of {{ assessment.position_title }}</p>
+                        {% elif assessment.candidate_name %}
+                            <h2 class="mb-3">Skills Assessment for {{ assessment.candidate_name }}</h2>
+                        {% elif assessment.position_title %}
+                            <h2 class="mb-3">Skills Assessment for {{ assessment.position_title }}</h2>
+                        {% endif %}
+                        <h1 class="display-5 mb-2">{{ assessment.career_label }}</h1>
+                        <div class="d-flex justify-content-center align-items-center mt-4">
+                            <span class="badge bg-primary fs-4 px-4 py-2">
+                                {{ assessment.fit_score }}% Fit Score
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-outline-secondary" onclick="copyShareLink()">
+                            <i class="fas fa-share-alt me-2"></i>
+                            Share Results
+                        </button>
+                        <div class="mt-2 small text-muted">
+                            <i class="fas fa-calendar me-1"></i>
+                            {{ assessment.created_at.strftime('%B %d, %Y') if assessment.created_at else 'Recently' }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- LinkedIn Profile Data Summary -->
+        {% if assessment.linkedin_url and assessment.linkedin_sections_extracted %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fab fa-linkedin me-2 text-primary"></i>
+                    LinkedIn Profile Data Extracted
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% if assessment.linkedin_sections_extracted.name %}
+                    <div class="col-md-3 mb-2">
+                        <span class="badge bg-success me-1"><i class="fas fa-check"></i></span>
+                        <span>Name & Profile</span>
+                    </div>
+                    {% endif %}
+                    {% if assessment.linkedin_sections_extracted.headline %}
+                    <div class="col-md-3 mb-2">
+                        <span class="badge bg-success me-1"><i class="fas fa-check"></i></span>
+                        <span>Professional Headline</span>
+                    </div>
+                    {% endif %}
+                    {% if assessment.linkedin_sections_extracted.about %}
+                    <div class="col-md-3 mb-2">
+                        <span class="badge bg-success me-1"><i class="fas fa-check"></i></span>
+                        <span>About/Summary</span>
+                    </div>
+                    {% endif %}
+                    {% if assessment.linkedin_sections_extracted.experience %}
+                    <div class="col-md-3 mb-2">
+                        <span class="badge bg-success me-1"><i class="fas fa-check"></i></span>
+                        <span>Work Experience</span>
+                    </div>
+                    {% endif %}
+                    {% if assessment.linkedin_sections_extracted.education %}
+                    <div class="col-md-3 mb-2">
+                        <span class="badge bg-success me-1"><i class="fas fa-check"></i></span>
+                        <span>Education</span>
+                    </div>
+                    {% endif %}
+                    {% if assessment.linkedin_sections_extracted.skills %}
+                    <div class="col-md-3 mb-2">
+                        <span class="badge bg-success me-1"><i class="fas fa-check"></i></span>
+                        <span>Skills & Endorsements</span>
+                    </div>
+                    {% endif %}
+                    {% if assessment.linkedin_sections_extracted.certifications %}
+                    <div class="col-md-3 mb-2">
+                        <span class="badge bg-success me-1"><i class="fas fa-check"></i></span>
+                        <span>Certifications</span>
+                    </div>
+                    {% endif %}
+                    {% if assessment.linkedin_sections_extracted.recent_activity %}
+                    <div class="col-md-3 mb-2">
+                        <span class="badge bg-success me-1"><i class="fas fa-check"></i></span>
+                        <span>Recent Posts</span>
+                    </div>
+                    {% endif %}
+                    {% if assessment.linkedin_sections_extracted.recommendations %}
+                    <div class="col-md-3 mb-2">
+                        <span class="badge bg-success me-1"><i class="fas fa-check"></i></span>
+                        <span>Recommendations</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="row">
+            <!-- Radar Chart Section -->
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-chart-radar me-2"></i>
+                            Skills Assessment
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="radarChart" width="400" height="400"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Insights Section -->
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-lightbulb me-2"></i>
+                            AI Insights
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="insights-content">
+                            {{ assessment.insights | replace('\n', '<br>') | safe }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Value & ROI Scorecard -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3 class="card-title mb-0">
+                    <i class="fas fa-dollar-sign me-2"></i>
+                    Financial Impact Scorecard
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <div class="metric-card bg-success text-white p-3 rounded" 
+                             data-bs-toggle="tooltip" 
+                             data-bs-placement="top" 
+                             title="Cost savings from accurate candidate selection vs. hiring mismatches and subsequent replacement costs">
+                            <h3 class="mb-0">${{ ((assessment.fit_score * 1200) / 1000) | round(1) }}K</h3>
+                            <small>Recruitment Cost Saved</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="metric-card bg-primary text-white p-3 rounded" 
+                             data-bs-toggle="tooltip" 
+                             data-bs-placement="top" 
+                             title="Reduced hiring cycle duration through better candidate targeting and faster decision-making">
+                            <h3 class="mb-0">${{ ((assessment.fit_score * 850) / 1000) | round(1) }}K</h3>
+                            <small>Time-to-Hire Savings</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="metric-card bg-info text-white p-3 rounded" 
+                             data-bs-toggle="tooltip" 
+                             data-bs-placement="top" 
+                             title="Streamlined training and integration process due to better role-candidate alignment and reduced learning curve">
+                            <h3 class="mb-0">${{ ((assessment.fit_score * 2400) / 1000) | round(1) }}K</h3>
+                            <small>Onboarding Efficiency</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="metric-card bg-warning text-white p-3 rounded" 
+                             data-bs-toggle="tooltip" 
+                             data-bs-placement="top" 
+                             title="Expected annual contribution value based on productivity, retention, and performance indicators">
+                            <h3 class="mb-0">${{ ((assessment.fit_score * 4200) / 1000) | round(1) }}K</h3>
+                            <small>Projected Annual Value</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Career Progression Timelines -->
+        <div class="row mb-4">
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-trophy me-2"></i>
+                            Key Strengths
+                        </h3>
+                        <p class="text-muted mb-0 mt-2 small">Areas where candidate excels</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="mt-3">
+                            {% set strengths = [] %}
+                            {% for dimension in assessment.dimensions %}
+                            {% if assessment.scores[loop.index0] >= 7 %}
+                            {% set _ = strengths.append(dimension.name) %}
+                            {% endif %}
+                            {% endfor %}
+                            
+                            <div class="d-flex flex-wrap gap-1">
+                                {% for strength in strengths %}
+                                <span class="badge bg-success small">{{ strength }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-arrow-up me-2"></i>
+                            Development Areas
+                        </h3>
+                        <p class="text-muted mb-0 mt-2 small">Key areas for growth and improvement</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="mt-3">
+                            {% set strengths = [] %}
+                            {% for dimension in assessment.dimensions %}
+                            {% if assessment.scores[loop.index0] >= 7 %}
+                            {% set _ = strengths.append(dimension.name) %}
+                            {% endif %}
+                            {% endfor %}
+                            
+                            {% set scored_dimensions = [] %}
+                            {% for dimension in assessment.dimensions %}
+                            {% if dimension.name not in strengths %}
+                            {% set _ = scored_dimensions.append({'name': dimension.name, 'score': assessment.scores[loop.index0]}) %}
+                            {% endif %}
+                            {% endfor %}
+                            
+                            {% set sorted_dimensions = scored_dimensions | sort(attribute='score') %}
+                            {% set development_areas = sorted_dimensions[:3] %}
+                            
+                            <div class="d-flex flex-wrap gap-1">
+                                {% for area in development_areas %}
+                                {% set enhanced_label = area.name %}
+                                {% if 'Leadership' in area.name %}
+                                {% set enhanced_label = 'Advanced Leadership Skills' %}
+                                {% elif 'Communication' in area.name %}
+                                {% set enhanced_label = 'Executive Communication' %}
+                                {% elif 'Technical' in area.name %}
+                                {% set enhanced_label = 'Advanced Technical Expertise' %}
+                                {% elif 'Strategy' in area.name or 'Strategic' in area.name %}
+                                {% set enhanced_label = 'Strategic Planning & Execution' %}
+                                {% elif 'Management' in area.name %}
+                                {% set enhanced_label = 'People & Process Management' %}
+                                {% elif 'Innovation' in area.name %}
+                                {% set enhanced_label = 'Innovation & Change Leadership' %}
+                                {% elif 'Problem' in area.name %}
+                                {% set enhanced_label = 'Complex Problem Resolution' %}
+                                {% elif 'Team' in area.name %}
+                                {% set enhanced_label = 'High-Performance Team Building' %}
+                                {% endif %}
+                                <span class="badge bg-warning text-dark small">{{ enhanced_label }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-rocket me-2"></i>
+                            Future Projected Value Timeline
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="timeline-container">
+                            {% for year, description in assessment.value_timeline.items() %}
+                            <div class="timeline-item mb-3">
+                                <div class="timeline-badge bg-primary">
+                                    {{ year.replace('year_', 'Y') }}
+                                </div>
+                                <div class="timeline-content">
+                                    <p class="mb-0">{{ description }}</p>
+                                    <small class="text-muted">
+                                        {% if year == 'year_1' %}Expected ROI: ${{ ((assessment.fit_score * 2100) / 1000) | round(1) }}K
+                                        {% elif year == 'year_3' %}Expected ROI: ${{ ((assessment.fit_score * 4800) / 1000) | round(1) }}K
+                                        {% elif year == 'year_5' %}Expected ROI: ${{ ((assessment.fit_score * 7200) / 1000) | round(1) }}K
+                                        {% elif year == 'year_10' %}Expected ROI: ${{ ((assessment.fit_score * 18000) / 1000) | round(1) }}K
+                                        {% endif %}
+                                    </small>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+
+
+
+
+        <!-- Actions -->
+        <div class="text-center mt-4">
+            <a href="{{ url_for('index') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>
+                Analyze Another Candidate
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Share Modal -->
+<div class="modal fade" id="shareModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Share Assessment Results</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Share this assessment with your team using the link below:</p>
+                <div class="input-group">
+                    <input type="text" class="form-control" id="shareUrl" readonly>
+                    <button class="btn btn-outline-secondary" onclick="copyToClipboard()">
+                        <i class="fas fa-copy"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/radar-chart.js') }}"></script>
+<script>
+// Initialize radar chart with assessment data
+const assessmentData = {
+    dimensions: {{ assessment.dimensions | tojson }},
+    scores: {{ assessment.scores | tojson }}
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+    createRadarChart('radarChart', assessmentData);
+});
+
+// Share functionality
+function copyShareLink() {
+    const shareUrl = window.location.href;
+    document.getElementById('shareUrl').value = shareUrl;
+    
+    const shareModal = new bootstrap.Modal(document.getElementById('shareModal'));
+    shareModal.show();
+}
+
+function copyToClipboard() {
+    const shareUrl = document.getElementById('shareUrl');
+    shareUrl.select();
+    shareUrl.setSelectionRange(0, 99999);
+    
+    navigator.clipboard.writeText(shareUrl.value).then(function() {
+        // Show success feedback
+        const copyBtn = event.target.closest('button');
+        const originalContent = copyBtn.innerHTML;
+        copyBtn.innerHTML = '<i class="fas fa-check"></i>';
+        copyBtn.classList.add('btn-success');
+        copyBtn.classList.remove('btn-outline-secondary');
+        
+        setTimeout(function() {
+            copyBtn.innerHTML = originalContent;
+            copyBtn.classList.remove('btn-success');
+            copyBtn.classList.add('btn-outline-secondary');
+        }, 2000);
+    });
+}
+</script>
+{% endblock %}

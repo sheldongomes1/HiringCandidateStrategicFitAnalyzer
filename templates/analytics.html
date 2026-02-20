@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics - Strategic Fit Canvas{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="display-6">
+            <i class="fas fa-chart-line me-3"></i>
+            Analytics Dashboard
+        </h1>
+        <p class="lead text-muted">Comprehensive insights into your recruitment performance</p>
+    </div>
+</div>
+
+<!-- Key Metrics -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h3>{{ total_assessments }}</h3>
+                        <p class="mb-0">Total Assessments</p>
+                    </div>
+                    <i class="fas fa-users fa-2x opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h3>{{ avg_fit_score }}%</h3>
+                        <p class="mb-0">Average Fit Score</p>
+                    </div>
+                    <i class="fas fa-chart-line fa-2x opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h3>{{ (assessments|selectattr('fit_score', 'ge', 80)|list|length) }}</h3>
+                        <p class="mb-0">High-Quality Candidates</p>
+                    </div>
+                    <i class="fas fa-star fa-2x opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="row mb-4">
+    <!-- Dimension Performance Chart -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-radar me-2"></i>Dimension Performance</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="dimensionChart" width="400" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Fit Score Distribution -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Fit Score Distribution</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="distributionChart" width="400" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Detailed Dimension Analysis -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-list-check me-2"></i>Detailed Dimension Analysis</h5>
+    </div>
+    <div class="card-body">
+        {% if dimension_averages %}
+            <div class="row">
+                {% for dimension, avg_score in dimension_averages.items() %}
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <div class="border rounded p-3">
+                        <h6>{{ dimension }}</h6>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span>Average Score:</span>
+                            <span class="badge bg-{{ 'success' if avg_score >= 8 else 'warning' if avg_score >= 6 else 'danger' }} fs-6">
+                                {{ "%.1f"|format(avg_score) }}/10
+                            </span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-{{ 'success' if avg_score >= 8 else 'warning' if avg_score >= 6 else 'danger' }}" 
+                                 style="width: {{ (avg_score / 10) * 100 }}%"></div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-4">
+                <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+                <h5>No dimension data available</h5>
+                <p class="text-muted">Complete more assessments to see detailed analytics</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Recent Assessment Trends -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-trending-up me-2"></i>Recent Assessment Trends</h5>
+    </div>
+    <div class="card-body">
+        {% if assessments %}
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Candidate</th>
+                            <th>Position</th>
+                            <th>Fit Score</th>
+                            <th>Top Strength</th>
+                            <th>Career Label</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for assessment in assessments %}
+                        <tr>
+                            <td>{{ assessment.created_at.strftime('%m/%d') if assessment.created_at else 'N/A' }}</td>
+                            <td>{{ assessment.candidate_name or 'Anonymous' }}</td>
+                            <td>{{ assessment.position_title or 'N/A' }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if assessment.fit_score >= 80 else 'warning' if assessment.fit_score >= 60 else 'danger' }}">
+                                    {{ assessment.fit_score }}%
+                                </span>
+                            </td>
+                            <td>
+                                {% if assessment.dimensions and assessment.scores %}
+                                    {% set max_score_index = assessment.scores.index(assessment.scores|max) %}
+                                    {{ assessment.dimensions[max_score_index]['name'] if max_score_index < assessment.dimensions|length else 'N/A' }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge bg-secondary">{{ assessment.career_label or 'N/A' }}</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-4">
+                <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+                <h5>No assessment data available</h5>
+                <p class="text-muted">Complete assessments to see trends and insights</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Dimension Performance Radar Chart
+    const dimensionData = {{ dimension_averages | tojson }};
+    
+    if (Object.keys(dimensionData).length > 0) {
+        const ctx1 = document.getElementById('dimensionChart').getContext('2d');
+        new Chart(ctx1, {
+            type: 'radar',
+            data: {
+                labels: Object.keys(dimensionData),
+                datasets: [{
+                    label: 'Average Performance',
+                    data: Object.values(dimensionData),
+                    borderColor: 'rgba(13, 110, 253, 1)',
+                    backgroundColor: 'rgba(13, 110, 253, 0.2)',
+                    borderWidth: 2,
+                    pointBackgroundColor: 'rgba(13, 110, 253, 1)',
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    r: {
+                        beginAtZero: true,
+                        min: 0,
+                        max: 10,
+                        ticks: {
+                            stepSize: 2
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    }
+    
+    // Fit Score Distribution Chart
+    const assessments = {{ assessments | tojson }};
+    
+    if (assessments.length > 0) {
+        const fitScores = assessments.map(a => a.fit_score);
+        const bins = [0, 20, 40, 60, 80, 100];
+        const binCounts = [0, 0, 0, 0, 0];
+        
+        fitScores.forEach(score => {
+            if (score < 20) binCounts[0]++;
+            else if (score < 40) binCounts[1]++;
+            else if (score < 60) binCounts[2]++;
+            else if (score < 80) binCounts[3]++;
+            else binCounts[4]++;
+        });
+        
+        const ctx2 = document.getElementById('distributionChart').getContext('2d');
+        new Chart(ctx2, {
+            type: 'bar',
+            data: {
+                labels: ['0-20%', '21-40%', '41-60%', '61-80%', '81-100%'],
+                datasets: [{
+                    label: 'Number of Candidates',
+                    data: binCounts,
+                    backgroundColor: [
+                        'rgba(220, 53, 69, 0.8)',
+                        'rgba(253, 126, 20, 0.8)',
+                        'rgba(255, 193, 7, 0.8)',
+                        'rgba(25, 135, 84, 0.8)',
+                        'rgba(13, 110, 253, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgba(220, 53, 69, 1)',
+                        'rgba(253, 126, 20, 1)',
+                        'rgba(255, 193, 7, 1)',
+                        'rgba(25, 135, 84, 1)',
+                        'rgba(13, 110, 253, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

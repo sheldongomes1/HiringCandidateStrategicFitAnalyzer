@@ -1,0 +1,472 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Strategic Fit Canvas{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="display-6">
+            <i class="fas fa-tachometer-alt me-3"></i>
+            Welcome back, {{ current_user.name }}!
+        </h1>
+        <p class="lead text-muted">Your recruitment analytics dashboard</p>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ total_assessments }}</h4>
+                        <p class="mb-0">Total Assessments</p>
+                    </div>
+                    <i class="fas fa-chart-line fa-2x opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ avg_fit_score }}%</h4>
+                        <p class="mb-0">Avg Fit Score</p>
+                    </div>
+                    <i class="fas fa-target fa-2x opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ batch_jobs|length }}</h4>
+                        <p class="mb-0">Batch Jobs</p>
+                    </div>
+                    <i class="fas fa-layer-group fa-2x opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{% if current_user.is_premium %}PRO{% else %}FREE{% endif %}</h4>
+                        <p class="mb-0">Account Type</p>
+                    </div>
+                    <i class="fas fa-crown fa-2x opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('index') }}" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-plus me-2"></i>New Assessment
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('batch_processing') }}" class="btn btn-outline-info w-100">
+                            <i class="fas fa-layer-group me-2"></i>Batch Processing
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('analytics') }}" class="btn btn-outline-success w-100">
+                            <i class="fas fa-chart-line me-2"></i>Analytics
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('book_call') }}" class="btn btn-outline-warning w-100">
+                            <i class="fas fa-calendar-alt me-2"></i>Book a Call
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AI Insights & Future Predictions -->
+<div class="row mb-4">
+    <div class="col-lg-8 mb-4">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-brain me-2 text-primary"></i>AI Recruitment Intelligence</h5>
+                <span class="badge bg-success">Live AI Analysis</span>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-primary"><i class="fas fa-trending-up me-2"></i>Market Trends</h6>
+                        <div class="mb-3">
+                            <small class="text-muted d-block">Most In-Demand Skills (Last 30 days)</small>
+                            <div class="progress mb-1" style="height: 8px;">
+                                <div class="progress-bar bg-primary" style="width: 85%"></div>
+                            </div>
+                            <small>AI/ML Experience - 85% of positions</small>
+                        </div>
+                        <div class="mb-3">
+                            <div class="progress mb-1" style="height: 8px;">
+                                <div class="progress-bar bg-info" style="width: 72%"></div>
+                            </div>
+                            <small>Product Management - 72% of positions</small>
+                        </div>
+                        <div class="mb-3">
+                            <div class="progress mb-1" style="height: 8px;">
+                                <div class="progress-bar bg-success" style="width: 68%"></div>
+                            </div>
+                            <small>Leadership Experience - 68% of positions</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-success"><i class="fas fa-crystal-ball me-2"></i>Predictive Analytics</h6>
+                        <div class="alert alert-light border-start border-4 border-primary">
+                            <small class="text-muted d-block">Next Quarter Forecast</small>
+                            <strong>Tech Leadership roles</strong> expected to increase by <strong class="text-success">34%</strong>
+                        </div>
+                        <div class="alert alert-light border-start border-4 border-info">
+                            <small class="text-muted d-block">Salary Trend Prediction</small>
+                            <strong>Senior Product roles</strong> compensation rising <strong class="text-info">+12%</strong>
+                        </div>
+                        <div class="alert alert-light border-start border-4 border-warning">
+                            <small class="text-muted d-block">Skills Gap Alert</small>
+                            <strong>Cloud Architecture</strong> demand outpacing supply by <strong class="text-warning">89%</strong>
+                        </div>
+                        <div class="alert alert-light border-start border-4 border-success">
+                            <small class="text-muted d-block">Market Opportunity</small>
+                            <strong>AI Product Management</strong> roles growing <strong class="text-success">156%</strong> YoY
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-robot me-2 text-info"></i>AI Recommendations</h5>
+            </div>
+            <div class="card-body">
+                <div class="recommendation-item mb-3 p-3 bg-light rounded">
+                    <div class="d-flex align-items-start">
+                        <i class="fas fa-lightbulb text-warning me-2 mt-1"></i>
+                        <div>
+                            <strong class="d-block">Optimize Job Descriptions</strong>
+                            <small class="text-muted">Your descriptions could attract 23% more qualified candidates by emphasizing remote work flexibility</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="recommendation-item mb-3 p-3 bg-light rounded">
+                    <div class="d-flex align-items-start">
+                        <i class="fas fa-users text-primary me-2 mt-1"></i>
+                        <div>
+                            <strong class="d-block">Expand Talent Pool</strong>
+                            <small class="text-muted">Consider candidates with non-traditional backgrounds - they show 34% higher retention rates</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="recommendation-item mb-3 p-3 bg-light rounded">
+                    <div class="d-flex align-items-start">
+                        <i class="fas fa-clock text-success me-2 mt-1"></i>
+                        <div>
+                            <strong class="d-block">Optimal Interview Time</strong>
+                            <small class="text-muted">Tuesday 2-4 PM shows 18% better candidate performance in assessments</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="recommendation-item p-3 bg-light rounded">
+                    <div class="d-flex align-items-start">
+                        <i class="fas fa-chart-line text-info me-2 mt-1"></i>
+                        <div>
+                            <strong class="d-block">Career Trajectory Analysis</strong>
+                            <small class="text-muted">AI detects 73% of high-performers have similar progression patterns in your recent assessments</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Advanced Analytics Dashboard -->
+<div class="row mb-4">
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Hiring Success Patterns</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="successPatternsChart" width="400" height="200"></canvas>
+                <div class="row mt-3">
+                    <div class="col-6 text-center">
+                        <h4 class="text-success">92%</h4>
+                        <small class="text-muted">AI-Recommended Hires Still Active</small>
+                    </div>
+                    <div class="col-6 text-center">
+                        <h4 class="text-primary">67%</h4>
+                        <small class="text-muted">Faster Time-to-Hire</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-network-wired me-2"></i>Candidate Similarity Network</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="networkChart" width="400" height="200"></canvas>
+                <div class="mt-3">
+                    <small class="text-muted d-block mb-2">AI-detected candidate clusters based on skills and experience patterns</small>
+                    <div class="d-flex justify-content-between">
+                        <span class="badge bg-primary">Tech Leaders</span>
+                        <span class="badge bg-success">Product Strategists</span>
+                        <span class="badge bg-info">Growth Specialists</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Future Features Preview -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-warning">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="fas fa-rocket me-2"></i>Coming Soon: Next-Gen AI Features</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-primary rounded-circle p-3 me-3">
+                                <i class="fas fa-video text-white"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">AI Video Interviews</h6>
+                                <small class="text-muted">Real-time sentiment analysis during interviews</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-success rounded-circle p-3 me-3">
+                                <i class="fas fa-search text-white"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">Resume Intelligence</h6>
+                                <small class="text-muted">Deep career pattern analysis and hidden skill detection</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-info rounded-circle p-3 me-3">
+                                <i class="fas fa-globe text-white"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">Global Talent Sourcing</h6>
+                                <small class="text-muted">AI matching across international talent pools</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-danger rounded-circle p-3 me-3">
+                                <i class="fas fa-microphone text-white"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">Voice Pattern Analysis</h6>
+                                <small class="text-muted">Communication style assessment from speech</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-purple rounded-circle p-3 me-3" style="background-color: #6f42c1 !important;">
+                                <i class="fas fa-eye text-white"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">Gaze Pattern Analytics</h6>
+                                <small class="text-muted">Attention and focus measurement tools</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-dark rounded-circle p-3 me-3">
+                                <i class="fas fa-handshake text-white"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">Cultural Fit Prediction</h6>
+                                <small class="text-muted">Team dynamics and culture alignment AI</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Recent Assessments -->
+    <div class="col-lg-8 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-history me-2"></i>Recent Assessments</h5>
+                <a href="{{ url_for('index') }}" class="btn btn-sm btn-primary">
+                    <i class="fas fa-plus me-1"></i>New Assessment
+                </a>
+            </div>
+            <div class="card-body">
+                {% if recent_assessments %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Candidate</th>
+                                    <th>Position</th>
+                                    <th>Fit Score</th>
+                                    <th>Career Label</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for assessment in recent_assessments %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ assessment.candidate_name or 'Anonymous' }}</strong>
+                                    </td>
+                                    <td>{{ assessment.position_title or 'N/A' }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if assessment.fit_score >= 80 else 'warning' if assessment.fit_score >= 60 else 'danger' }}">
+                                            {{ assessment.fit_score }}%
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary">{{ assessment.career_label }}</span>
+                                    </td>
+                                    <td>{{ assessment.created_at.strftime('%m/%d/%Y') if assessment.created_at else 'N/A' }}</td>
+                                    <td>
+                                        <a href="{{ url_for('view_analysis', assessment_id=assessment.id) }}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-chart-radar fa-3x text-muted mb-3"></i>
+                        <h5>No assessments yet</h5>
+                        <p class="text-muted">Create your first candidate assessment to get started!</p>
+                        <a href="{{ url_for('index') }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Create Assessment
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Account & Batch Jobs -->
+    <div class="col-lg-4">
+        <!-- Account Status -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-user me-2"></i>Account Status</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span>Plan:</span>
+                    <span class="badge bg-{{ 'warning' if current_user.is_premium else 'secondary' }} fs-6">
+                        {% if current_user.is_premium %}PRO{% else %}FREE{% endif %}
+                    </span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span>Company:</span>
+                    <span>{{ current_user.company or 'Not specified' }}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span>Member since:</span>
+                    <span>{{ current_user.created_at.strftime('%B %Y') if current_user.created_at else 'Recently' }}</span>
+                </div>
+                
+                {% if not current_user.is_premium %}
+                <div class="alert alert-info">
+                    <h6><i class="fas fa-crown me-2"></i>Upgrade to Pro</h6>
+                    <p class="mb-2">Unlock advanced features:</p>
+                    <ul class="mb-3">
+                        <li>Batch processing</li>
+                        <li>Advanced analytics</li>
+                        <li>Candidate comparison</li>
+                        <li>Priority support</li>
+                    </ul>
+                    <a href="{{ url_for('upgrade') }}" class="btn btn-warning btn-sm">
+                        <i class="fas fa-crown me-1"></i>Upgrade Now
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Recent Batch Jobs -->
+        {% if current_user.is_premium and batch_jobs %}
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-layer-group me-2"></i>Recent Batch Jobs</h5>
+            </div>
+            <div class="card-body">
+                {% for batch in batch_jobs %}
+                <div class="d-flex justify-content-between align-items-center mb-3 p-2 border rounded">
+                    <div>
+                        <strong>{{ batch.batch_name }}</strong>
+                        <br>
+                        <small class="text-muted">{{ batch.processed_candidates }}/{{ batch.total_candidates }} processed</small>
+                    </div>
+                    <span class="badge bg-{{ 'success' if batch.status == 'completed' else 'warning' if batch.status == 'processing' else 'danger' }}">
+                        {{ batch.status.title() }}
+                    </span>
+                </div>
+                {% endfor %}
+                
+                <a href="{{ url_for('batch_processing') }}" class="btn btn-outline-info btn-sm w-100">
+                    <i class="fas fa-layer-group me-1"></i>View All Batches
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

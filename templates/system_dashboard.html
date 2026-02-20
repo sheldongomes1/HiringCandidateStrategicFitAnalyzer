@@ -1,0 +1,382 @@
+{% extends "base.html" %}
+
+{% block title %}System Dashboard - Strategic Fit Canvas{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-6 mb-3">
+                <i class="fas fa-chart-line me-2"></i>
+                System Analytics Dashboard
+            </h1>
+            <p class="text-muted">Real-time website traffic, system performance, and usage metrics</p>
+        </div>
+    </div>
+
+    <!-- Key Metrics Cards -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2 text-muted">Total Assessments</h6>
+                            <h3 class="card-title mb-0">{{ data.assessments.total }}</h3>
+                            <small class="text-success">
+                                <i class="fas fa-arrow-up"></i>
+                                +{{ data.assessments.today }} today
+                            </small>
+                        </div>
+                        <div class="bg-primary bg-opacity-10 p-3 rounded">
+                            <i class="fas fa-file-alt fa-2x text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2 text-muted">Total Users</h6>
+                            <h3 class="card-title mb-0">{{ data.users.total }}</h3>
+                            <small class="text-success">
+                                <i class="fas fa-arrow-up"></i>
+                                +{{ data.users.today }} today
+                            </small>
+                        </div>
+                        <div class="bg-success bg-opacity-10 p-3 rounded">
+                            <i class="fas fa-users fa-2x text-success"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2 text-muted">CPU Usage</h6>
+                            <h3 class="card-title mb-0">{{ data.system.cpu.percent }}%</h3>
+                            <small class="{% if data.system.cpu.status == 'high' %}text-danger{% elif data.system.cpu.status == 'medium' %}text-warning{% else %}text-success{% endif %}">
+                                <i class="fas fa-circle"></i>
+                                {{ data.system.cpu.status|title }}
+                            </small>
+                        </div>
+                        <div class="bg-info bg-opacity-10 p-3 rounded">
+                            <i class="fas fa-microchip fa-2x text-info"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2 text-muted">Memory Usage</h6>
+                            <h3 class="card-title mb-0">{{ data.system.memory.percent }}%</h3>
+                            <small class="text-muted">
+                                {{ data.system.memory.used_gb }}GB / {{ data.system.memory.total_gb }}GB
+                            </small>
+                        </div>
+                        <div class="bg-warning bg-opacity-10 p-3 rounded">
+                            <i class="fas fa-memory fa-2x text-warning"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Performance Charts -->
+    <div class="row mb-4">
+        <div class="col-lg-8 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-area me-2"></i>
+                        Assessment Trends (Last 30 Days)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="assessmentTrendsChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>
+                        Fit Score Distribution
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="fitScoreChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live System Metrics -->
+    <div class="row mb-4">
+        <div class="col-lg-6 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-server me-2"></i>
+                        Live System Performance
+                    </h5>
+                    <span class="badge bg-success" id="liveStatus">
+                        <i class="fas fa-circle"></i> Live
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <div class="d-flex justify-content-between">
+                                <span>CPU</span>
+                                <span id="liveCPU">{{ data.system.cpu.percent }}%</span>
+                            </div>
+                            <div class="progress mt-1" style="height: 8px;">
+                                <div class="progress-bar" id="cpuProgress" 
+                                     style="width: {{ data.system.cpu.percent }}%"
+                                     role="progressbar"></div>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="d-flex justify-content-between">
+                                <span>Memory</span>
+                                <span id="liveMemory">{{ data.system.memory.percent }}%</span>
+                            </div>
+                            <div class="progress mt-1" style="height: 8px;">
+                                <div class="progress-bar bg-warning" id="memoryProgress"
+                                     style="width: {{ data.system.memory.percent }}%"
+                                     role="progressbar"></div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="d-flex justify-content-between">
+                                <span>Disk</span>
+                                <span id="liveDisk">{{ data.system.disk.percent }}%</span>
+                            </div>
+                            <div class="progress mt-1" style="height: 8px;">
+                                <div class="progress-bar bg-info" id="diskProgress"
+                                     style="width: {{ data.system.disk.percent }}%"
+                                     role="progressbar"></div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-center">
+                                <small class="text-muted">Network I/O</small><br>
+                                <span class="badge bg-light text-dark" id="networkIO">
+                                    ↑{{ data.system.network.sent_mb }}MB ↓{{ data.system.network.received_mb }}MB
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-users-cog me-2"></i>
+                        Usage Statistics
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-4 text-center mb-3">
+                            <h4 class="text-primary">{{ data.assessments.last_7_days }}</h4>
+                            <small class="text-muted">Assessments<br>Last 7 Days</small>
+                        </div>
+                        <div class="col-4 text-center mb-3">
+                            <h4 class="text-success">{{ data.users.last_7_days }}</h4>
+                            <small class="text-muted">New Users<br>Last 7 Days</small>
+                        </div>
+                        <div class="col-4 text-center mb-3">
+                            <h4 class="text-info">{{ data.assessments.last_30_days }}</h4>
+                            <small class="text-muted">Monthly<br>Assessments</small>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <h6 class="mb-3">Top Companies</h6>
+                    {% for company in data.top_companies[:5] %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-truncate">{{ company.name }}</span>
+                        <span class="badge bg-primary">{{ company.count }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-clock me-2"></i>
+                        System Status & Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h6>System Health</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check-circle text-success"></i> Database: Connected</li>
+                                <li><i class="fas fa-check-circle text-success"></i> OpenAI API: Active</li>
+                                <li><i class="fas fa-check-circle text-success"></i> File Upload: Working</li>
+                                <li><i class="fas fa-check-circle text-success"></i> LinkedIn Parser: Running</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-4">
+                            <h6>Popular Positions</h6>
+                            <ul class="list-unstyled">
+                                {% for position in data.top_positions[:4] %}
+                                <li><span class="badge bg-light text-dark me-2">{{ position.count }}</span>{{ position.title }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        <div class="col-md-4">
+                            <h6>Quick Actions</h6>
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-outline-primary btn-sm" onclick="refreshMetrics()">
+                                    <i class="fas fa-sync-alt"></i> Refresh Metrics
+                                </button>
+                                <a href="{{ url_for('analytics') }}" class="btn btn-outline-secondary btn-sm">
+                                    <i class="fas fa-chart-bar"></i> User Analytics
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Assessment Trends Chart
+const trendsCtx = document.getElementById('assessmentTrendsChart').getContext('2d');
+const trendsChart = new Chart(trendsCtx, {
+    type: 'line',
+    data: {
+        labels: {{ data.assessments.trends | map(attribute='date') | list | tojson }},
+        datasets: [{
+            label: 'Daily Assessments',
+            data: {{ data.assessments.trends | map(attribute='count') | list | tojson }},
+            borderColor: '#0d6efd',
+            backgroundColor: 'rgba(13, 110, 253, 0.1)',
+            borderWidth: 2,
+            fill: true,
+            tension: 0.4
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+// Fit Score Distribution Chart
+const fitCtx = document.getElementById('fitScoreChart').getContext('2d');
+const fitChart = new Chart(fitCtx, {
+    type: 'doughnut',
+    data: {
+        labels: Object.keys({{ data.fit_score_distribution | tojson }}),
+        datasets: [{
+            data: Object.values({{ data.fit_score_distribution | tojson }}),
+            backgroundColor: [
+                '#28a745',
+                '#20c997',
+                '#17a2b8',
+                '#ffc107',
+                '#fd7e14',
+                '#dc3545'
+            ],
+            borderWidth: 0
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+
+// Live metrics update
+function updateLiveMetrics() {
+    fetch('/api/system/live')
+        .then(response => response.json())
+        .then(data => {
+            if (data.system) {
+                // Update CPU
+                document.getElementById('liveCPU').textContent = data.system.cpu.percent + '%';
+                document.getElementById('cpuProgress').style.width = data.system.cpu.percent + '%';
+                
+                // Update Memory
+                document.getElementById('liveMemory').textContent = data.system.memory.percent + '%';
+                document.getElementById('memoryProgress').style.width = data.system.memory.percent + '%';
+                
+                // Update Disk
+                document.getElementById('liveDisk').textContent = data.system.disk.percent + '%';
+                document.getElementById('diskProgress').style.width = data.system.disk.percent + '%';
+                
+                // Update Network
+                document.getElementById('networkIO').textContent = 
+                    '↑' + data.system.network.sent_mb + 'MB ↓' + data.system.network.received_mb + 'MB';
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching live metrics:', error);
+            document.getElementById('liveStatus').innerHTML = '<i class="fas fa-exclamation-triangle"></i> Error';
+            document.getElementById('liveStatus').className = 'badge bg-danger';
+        });
+}
+
+function refreshMetrics() {
+    location.reload();
+}
+
+// Update live metrics every 10 seconds
+setInterval(updateLiveMetrics, 10000);
+
+// Initial load
+updateLiveMetrics();
+</script>
+{% endblock %}

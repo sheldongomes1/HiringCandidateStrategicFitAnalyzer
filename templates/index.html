@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="text-center mb-5">
+            <h1 class="display-4 mb-3">
+                <i class="fas fa-chart-radar text-primary me-3"></i>
+                Strategic Fit Canvas
+            </h1>
+            <p class="lead text-muted">
+                Upload a job description and resume to get AI-powered candidate fit analysis with visual insights
+            </p>
+        </div>
+
+        <div class="card shadow">
+            <div class="card-header">
+                <h3 class="card-title mb-0">
+                    <i class="fas fa-upload me-2"></i>
+                    Upload Documents
+                </h3>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('upload_files') }}" method="post" enctype="multipart/form-data" id="uploadForm">
+
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label for="job_description" class="form-label">
+                                <i class="fas fa-briefcase me-2"></i>
+                                Job Description
+                            </label>
+                            <input type="file" 
+                                   class="form-control" 
+                                   id="job_description" 
+                                   name="job_description" 
+                                   accept=".txt,.pdf"
+                                   required>
+                            <div class="form-text">
+                                Upload the job description (.txt or .pdf format, max 16MB)
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-4">
+                            <label for="resume" class="form-label">
+                                <i class="fas fa-user me-2"></i>
+                                Resume/CV <span class="text-danger">*</span>
+                            </label>
+                            <input type="file" 
+                                   class="form-control" 
+                                   id="resume" 
+                                   name="resume" 
+                                   accept=".txt,.pdf"
+                                   required>
+                            <div class="form-text">
+                                Upload the candidate's resume (.txt or .pdf format, max 16MB)
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-12 mb-4">
+                            <label for="linkedin_url" class="form-label">
+                                <i class="fab fa-linkedin me-2 text-muted"></i>
+                                LinkedIn Profile <span class="text-muted">(Optional)</span>
+                            </label>
+                            <input type="url" 
+                                   class="form-control" 
+                                   id="linkedin_url" 
+                                   name="linkedin_url" 
+                                   placeholder="https://www.linkedin.com/in/candidate-name"
+                                   pattern="https?://.*linkedin\.com/in/.*">
+                            <div class="form-text text-muted">
+                                Optional: Add for basic candidate information (name and headline only)
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg" id="analyzeBtn">
+                            <i class="fas fa-brain me-2"></i>
+                            Analyze Candidate Fit
+                        </button>
+                        
+                        {% if not current_user.is_authenticated %}
+                        <div class="text-center mt-3">
+                            <p class="text-muted mb-2">Want to save your assessments and access premium features?</p>
+                            <a href="{{ url_for('register') }}" class="btn btn-outline-primary me-2">
+                                <i class="fas fa-user-plus me-1"></i>Create Account
+                            </a>
+                            <a href="{{ url_for('book_call') }}" class="btn btn-outline-success">
+                                <i class="fas fa-calendar-alt me-1"></i>Book a Call
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="row mt-5">
+            <div class="col-md-4 text-center mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <i class="fas fa-robot fa-3x text-primary mb-3"></i>
+                        <h5 class="card-title">AI Analysis</h5>
+                        <p class="card-text">Advanced AI evaluates candidate fit across multiple dimensions</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 text-center mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <i class="fas fa-chart-radar fa-3x text-success mb-3"></i>
+                        <h5 class="card-title">Visual Insights</h5>
+                        <p class="card-text">Interactive radar charts show strengths and growth areas</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 text-center mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <i class="fas fa-share-alt fa-3x text-info mb-3"></i>
+                        <h5 class="card-title">Shareable Results</h5>
+                        <p class="card-text">Get a unique URL to share assessment results with your team</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Modal -->
+<div class="modal fade" id="loadingModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center py-5">
+                <div class="spinner-border text-primary mb-3" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <h5>Analyzing Documents</h5>
+                <p class="text-muted">AI is processing your files and generating insights...</p>
+                <div class="progress mt-3" style="height: 4px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                         style="width: 100%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('uploadForm').addEventListener('submit', function(e) {
+    // Validate that resume is provided (required field)
+    const resumeFile = document.getElementById('resume').files.length > 0;
+    
+    if (!resumeFile) {
+        e.preventDefault();
+        alert('Please upload a resume file. This is required for analysis.');
+        return false;
+    }
+    
+    // Show loading modal
+    const loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'));
+    loadingModal.show();
+    
+    // Disable the submit button
+    const submitBtn = document.getElementById('analyzeBtn');
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+});
+
+// File validation
+document.querySelectorAll('input[type="file"]').forEach(input => {
+    input.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const fileSize = file.size / 1024 / 1024; // Convert to MB
+            if (fileSize > 16) {
+                alert('File size must be less than 16MB');
+                e.target.value = '';
+                return;
+            }
+            
+            const allowedTypes = ['text/plain', 'application/pdf'];
+            if (!allowedTypes.includes(file.type)) {
+                alert('Only .txt and .pdf files are allowed');
+                e.target.value = '';
+                return;
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

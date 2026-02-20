@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Book a Call - Strategic Fit Canvas{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="text-center mb-5">
+            <h1 class="display-5">
+                <i class="fas fa-calendar-alt text-primary me-3"></i>
+                Book a Strategy Call
+            </h1>
+            <p class="lead text-muted">
+                Schedule a personalized consultation to optimize your recruitment process
+            </p>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h4 class="card-title">
+                            <i class="fas fa-comments text-success me-2"></i>
+                            Strategy Session
+                        </h4>
+                        <h5 class="text-primary">Free 30-minute call</h5>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success me-2"></i>Recruitment workflow analysis</li>
+                            <li><i class="fas fa-check text-success me-2"></i>AI integration strategies</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Custom solution recommendations</li>
+                            <li><i class="fas fa-check text-success me-2"></i>ROI optimization tips</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h4 class="card-title">
+                            <i class="fas fa-cogs text-info me-2"></i>
+                            Implementation Support
+                        </h4>
+                        <h5 class="text-primary">Premium consultation</h5>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success me-2"></i>Technical integration support</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Team training session</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Custom workflow design</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Ongoing optimization</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calendly Integration -->
+        <div class="card shadow-lg">
+            <div class="card-header text-center">
+                <h3><i class="fas fa-calendar-check me-2"></i>Select Your Preferred Time</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <h5 class="text-center mb-3">Strategy Session (Free)</h5>
+                        <div class="text-center">
+                            <!-- Calendly inline widget for strategy sessions -->
+                            <div id="calendly-strategy" style="min-width:320px;height:700px;">
+                                <div class="d-flex flex-column align-items-center justify-content-center h-100">
+                                    <i class="fas fa-calendar-alt fa-3x text-muted mb-3"></i>
+                                    <h5>Book Strategy Session</h5>
+                                    <p class="text-muted mb-3">30-minute free consultation</p>
+                                    <a href="https://calendly.com/your-strategy-link" target="_blank" class="btn btn-success btn-lg">
+                                        <i class="fas fa-external-link-alt me-2"></i>
+                                        Schedule on Calendly
+                                    </a>
+                                    <small class="text-muted mt-2">Opens in new window</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 mb-4">
+                        <h5 class="text-center mb-3">Implementation Support</h5>
+                        <div class="text-center">
+                            <!-- Calendly inline widget for implementation support -->
+                            <div id="calendly-implementation" style="min-width:320px;height:700px;">
+                                <div class="d-flex flex-column align-items-center justify-content-center h-100">
+                                    <i class="fas fa-calendar-alt fa-3x text-muted mb-3"></i>
+                                    <h5>Book Implementation Call</h5>
+                                    <p class="text-muted mb-3">Premium consultation & support</p>
+                                    <a href="https://calendly.com/your-implementation-link" target="_blank" class="btn btn-info btn-lg">
+                                        <i class="fas fa-external-link-alt me-2"></i>
+                                        Schedule on Calendly
+                                    </a>
+                                    <small class="text-muted mt-2">Opens in new window</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-4">
+                    <p class="text-muted">
+                        <i class="fas fa-shield-alt me-2"></i>
+                        All calls are confidential and tailored to your specific needs
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Information -->
+        <div class="card mt-4">
+            <div class="card-body text-center">
+                <h5><i class="fas fa-envelope me-2"></i>Prefer Email?</h5>
+                <p class="mb-3">Send us your questions and we'll get back to you within 24 hours.</p>
+                <a href="mailto:support@strategicfitcanvas.com" class="btn btn-outline-primary">
+                    <i class="fas fa-envelope me-2"></i>
+                    support@strategicfitcanvas.com
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Optional: Load Calendly widget if you have the embed code
+// This would replace the placeholder content above
+</script>
+{% endblock %}

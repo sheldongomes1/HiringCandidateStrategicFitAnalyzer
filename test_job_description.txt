@@ -1,0 +1,37 @@
+Senior Software Engineer - Full Stack Development
+
+We are seeking a highly skilled Senior Software Engineer to join our dynamic development team. The ideal candidate will have extensive experience in both front-end and back-end technologies, with a strong focus on building scalable web applications.
+
+Key Responsibilities:
+- Design and develop robust, scalable web applications using modern frameworks
+- Lead technical architecture decisions and mentor junior developers
+- Collaborate with cross-functional teams including product managers and designers
+- Implement best practices for code quality, testing, and deployment
+- Optimize application performance and ensure security standards
+- Participate in code reviews and contribute to technical documentation
+
+Required Skills:
+- 5+ years of experience in full-stack development
+- Proficiency in JavaScript, Python, or Java
+- Experience with React, Angular, or Vue.js for front-end development
+- Strong knowledge of backend frameworks (Django, Flask, Spring, Express)
+- Database design and optimization (SQL and NoSQL)
+- Cloud platforms experience (AWS, Azure, or GCP)
+- Git version control and CI/CD pipelines
+- Strong problem-solving and analytical thinking skills
+- Excellent communication and teamwork abilities
+- Experience with agile development methodologies
+
+Preferred Qualifications:
+- Bachelor's degree in Computer Science or related field
+- Experience with microservices architecture
+- Knowledge of containerization (Docker, Kubernetes)
+- Previous leadership or mentoring experience
+- Open source contributions
+
+What We Offer:
+- Competitive salary and equity package
+- Comprehensive health benefits
+- Flexible work arrangements
+- Professional development opportunities
+- Collaborative and innovative work environment

@@ -1,0 +1,59 @@
+JOHN SMITH
+Senior Software Developer
+Email: john.smith@email.com | Phone: (555) 123-4567
+LinkedIn: linkedin.com/in/johnsmith | GitHub: github.com/johnsmith
+
+PROFESSIONAL SUMMARY
+Experienced full-stack software developer with 6+ years of expertise in building scalable web applications. Proven track record in leading development teams, implementing modern technologies, and delivering high-quality software solutions. Strong background in both frontend and backend development with excellent problem-solving skills.
+
+TECHNICAL SKILLS
+Programming Languages: JavaScript, Python, Java, TypeScript
+Frontend: React, Vue.js, HTML5, CSS3, Bootstrap, Tailwind CSS
+Backend: Node.js, Django, Flask, Express.js, Spring Boot
+Databases: PostgreSQL, MongoDB, MySQL, Redis
+Cloud & DevOps: AWS (EC2, S3, Lambda), Docker, Kubernetes, Jenkins
+Tools: Git, JIRA, Webpack, npm, pip, Maven
+
+PROFESSIONAL EXPERIENCE
+
+Senior Software Developer | TechFlow Solutions | 2021 - Present
+• Led a team of 4 developers in building a customer management platform serving 10,000+ users
+• Architected and implemented microservices using Python/Django and React frontend
+• Reduced application load time by 40% through database optimization and caching strategies
+• Established CI/CD pipelines using Jenkins and Docker, improving deployment efficiency by 60%
+• Mentored 3 junior developers and conducted code reviews to maintain high code quality standards
+
+Software Developer | Digital Innovations Inc. | 2019 - 2021
+• Developed responsive web applications using React and Node.js for e-commerce clients
+• Collaborated with UX/UI designers to implement user-friendly interfaces
+• Integrated third-party APIs and payment gateways (Stripe, PayPal)
+• Participated in agile development cycles and sprint planning sessions
+• Contributed to open-source projects and internal development tools
+
+Junior Software Developer | StartupHub | 2018 - 2019
+• Built REST APIs using Flask and implemented frontend components with Vue.js
+• Worked with PostgreSQL databases for data modeling and optimization
+• Participated in daily standups and cross-functional team collaboration
+• Implemented automated testing suites using Jest and PyTest
+
+EDUCATION
+Bachelor of Science in Computer Science
+University of Technology | 2014 - 2018
+GPA: 3.7/4.0
+
+CERTIFICATIONS & ACHIEVEMENTS
+• AWS Certified Solutions Architect - Associate (2022)
+• Certified Kubernetes Administrator (2021)
+• Led company hackathon winning team (2020)
+• Speaker at PyConf 2021 - "Building Scalable APIs with Django"
+
+PROJECTS
+E-Commerce Platform (2022)
+• Full-stack application built with React, Django, and PostgreSQL
+• Implemented real-time chat, payment processing, and inventory management
+• Deployed on AWS with auto-scaling capabilities
+
+Task Management App (2021)
+• React Native mobile app with Node.js backend
+• Features include real-time notifications, file sharing, and team collaboration
+• Published on App Store with 500+ downloads

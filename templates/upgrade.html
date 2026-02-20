@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}Upgrade to Pro - Strategic Fit Canvas{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="text-center mb-5">
+            <h1 class="display-5">
+                <i class="fas fa-crown text-warning me-3"></i>
+                Upgrade to Strategic Fit Pro
+            </h1>
+            <p class="lead text-muted">
+                Unlock advanced recruitment analytics and automation features
+            </p>
+        </div>
+
+        <div class="row">
+            <!-- Free Plan -->
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header text-center">
+                        <h4>Free Plan</h4>
+                        <h2 class="text-primary">$0<small class="text-muted">/month</small></h2>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Individual candidate assessments</li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>AI-powered fit scoring</li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Radar chart visualizations</li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Shareable assessment links</li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Basic insights and recommendations</li>
+                            <li class="mb-2"><i class="fas fa-times text-muted me-2"></i>Batch processing</li>
+                            <li class="mb-2"><i class="fas fa-times text-muted me-2"></i>Advanced analytics</li>
+                            <li class="mb-2"><i class="fas fa-times text-muted me-2"></i>Candidate comparison</li>
+                            <li class="mb-2"><i class="fas fa-times text-muted me-2"></i>Historical data analysis</li>
+                        </ul>
+                    </div>
+                    <div class="card-footer text-center">
+                        <span class="badge bg-success fs-6">Current Plan</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pro Plan -->
+            <div class="col-md-6 mb-4">
+                <div class="card h-100 border-warning">
+                    <div class="card-header text-center bg-warning text-dark">
+                        <h4><i class="fas fa-crown me-2"></i>Pro Plan</h4>
+                        <h2>$49<small class="text-muted">/month</small></h2>
+                        <span class="badge bg-dark">Most Popular</span>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i><strong>Everything in Free, plus:</strong></li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Batch processing (unlimited candidates)</li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Advanced analytics dashboard</li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Side-by-side candidate comparison</li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Historical trend analysis</li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Custom dimension weights</li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Team collaboration features</li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Priority customer support</li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>API access</li>
+                        </ul>
+                    </div>
+                    <div class="card-footer text-center">
+                        <a href="{{ url_for('book_call') }}" class="btn btn-warning btn-lg">
+                            <i class="fas fa-crown me-2"></i>
+                            Upgrade to Pro
+                        </a>
+                        <p class="text-muted mt-2 mb-0">
+                            <small>Book a call to discuss pricing and features</small>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feature Comparison -->
+        <div class="card mt-5">
+            <div class="card-header">
+                <h3 class="mb-0"><i class="fas fa-list-check me-2"></i>Detailed Feature Comparison</h3>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Feature</th>
+                                <th class="text-center">Free</th>
+                                <th class="text-center">Pro</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Individual Assessments</td>
+                                <td class="text-center"><i class="fas fa-check text-success"></i></td>
+                                <td class="text-center"><i class="fas fa-check text-success"></i></td>
+                            </tr>
+                            <tr>
+                                <td>AI-Powered Analysis</td>
+                                <td class="text-center"><i class="fas fa-check text-success"></i></td>
+                                <td class="text-center"><i class="fas fa-check text-success"></i></td>
+                            </tr>
+                            <tr>
+                                <td>Radar Chart Visualizations</td>
+                                <td class="text-center"><i class="fas fa-check text-success"></i></td>
+                                <td class="text-center"><i class="fas fa-check text-success"></i></td>
+                            </tr>
+                            <tr>
+                                <td>Assessment History</td>
+                                <td class="text-center">Limited</td>
+                                <td class="text-center">Unlimited</td>
+                            </tr>
+                            <tr>
+                                <td>Batch Processing</td>
+                                <td class="text-center"><i class="fas fa-times text-danger"></i></td>
+                                <td class="text-center"><i class="fas fa-check text-success"></i></td>
+                            </tr>
+                            <tr>
+                                <td>Advanced Analytics</td>
+                                <td class="text-center"><i class="fas fa-times text-danger"></i></td>
+                                <td class="text-center"><i class="fas fa-check text-success"></i></td>
+                            </tr>
+                            <tr>
+                                <td>Candidate Comparison</td>
+                                <td class="text-center"><i class="fas fa-times text-danger"></i></td>
+                                <td class="text-center"><i class="fas fa-check text-success"></i></td>
+                            </tr>
+                            <tr>
+                                <td>Team Collaboration</td>
+                                <td class="text-center"><i class="fas fa-times text-danger"></i></td>
+                                <td class="text-center"><i class="fas fa-check text-success"></i></td>
+                            </tr>
+                            <tr>
+                                <td>API Access</td>
+                                <td class="text-center"><i class="fas fa-times text-danger"></i></td>
+                                <td class="text-center"><i class="fas fa-check text-success"></i></td>
+                            </tr>
+                            <tr>
+                                <td>Customer Support</td>
+                                <td class="text-center">Community</td>
+                                <td class="text-center">Priority</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ROI Calculator -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h3 class="mb-0"><i class="fas fa-calculator me-2"></i>ROI Calculator</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>Time Savings</h5>
+                        <ul>
+                            <li>Batch processing: <strong>80% faster</strong> for multiple candidates</li>
+                            <li>Analytics dashboard: <strong>50% less time</strong> on manual analysis</li>
+                            <li>Automated comparisons: <strong>90% faster</strong> decision making</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Quality Improvements</h5>
+                        <ul>
+                            <li>Better hiring decisions with comparative analytics</li>
+                            <li>Reduced bias through systematic evaluation</li>
+                            <li>Historical insights for process improvement</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info mt-3">
+                    <h6><i class="fas fa-lightbulb me-2"></i>Typical ROI</h6>
+                    <p class="mb-0">
+                        Most customers save <strong>15+ hours per month</strong> on recruitment tasks, 
+                        making the Pro plan cost-effective after processing just <strong>5-10 candidates</strong>.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- CTA Section -->
+        <div class="text-center mt-5">
+            <h3>Ready to Upgrade?</h3>
+            <p class="text-muted mb-4">Join hundreds of recruiters using Strategic Fit Pro</p>
+            <div class="row justify-content-center">
+                <div class="col-md-4 mb-2">
+                    <a href="{{ url_for('book_call') }}" class="btn btn-warning btn-lg w-100">
+                        <i class="fas fa-calendar-alt me-2"></i>
+                        Schedule Demo
+                    </a>
+                </div>
+                <div class="col-md-4 mb-2">
+                    <a href="mailto:sales@strategicfitcanvas.com" class="btn btn-outline-primary btn-lg w-100">
+                        <i class="fas fa-envelope me-2"></i>
+                        Contact Sales
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

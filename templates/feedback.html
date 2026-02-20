@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}Feedback - Strategic Fit Canvas{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="text-center mb-5">
+            <h1 class="display-6">
+                <i class="fas fa-comment text-primary me-3"></i>
+                Share Your Feedback
+            </h1>
+            <p class="lead text-muted">
+                Help us improve Strategic Fit Canvas with your suggestions and feature requests
+            </p>
+        </div>
+
+        <div class="card shadow">
+            <div class="card-header">
+                <h3 class="card-title mb-0">
+                    <i class="fas fa-pencil-alt me-2"></i>
+                    Submit Feedback
+                </h3>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {% if not current_user.is_authenticated %}
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="name" class="form-label">Your Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="name" name="name" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="email" class="form-label">Your Email <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="feedback_type" class="form-label">Feedback Type <span class="text-danger">*</span></label>
+                            <select class="form-select" id="feedback_type" name="feedback_type" required>
+                                <option value="feature_request">Feature Request</option>
+                                <option value="improvement">Improvement Suggestion</option>
+                                <option value="bug">Bug Report</option>
+                                <option value="general">General Feedback</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="priority" class="form-label">Priority</label>
+                            <select class="form-select" id="priority" name="priority">
+                                <option value="low">Low</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="high">High</option>
+                                <option value="urgent">Urgent</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="subject" class="form-label">Subject <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="subject" name="subject" 
+                               placeholder="Brief description of your feedback" required>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="message" class="form-label">Message <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="message" name="message" rows="6" 
+                                  placeholder="Please provide detailed feedback, feature requests, or bug reports..." required></textarea>
+                        <div class="form-text">
+                            Be as specific as possible to help us understand and implement your suggestions.
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-paper-plane me-2"></i>
+                            Submit Feedback
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Feedback Examples -->
+        <div class="row mt-5">
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-lightbulb text-warning me-2"></i>
+                            Feature Requests
+                        </h5>
+                        <p class="card-text">Suggest new features you'd like to see:</p>
+                        <ul class="small">
+                            <li>Integration with ATS systems</li>
+                            <li>Custom scoring algorithms</li>
+                            <li>Team collaboration features</li>
+                            <li>Advanced reporting options</li>
+                            <li>Mobile app version</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-tools text-info me-2"></i>
+                            Improvements
+                        </h5>
+                        <p class="card-text">Help us improve existing features:</p>
+                        <ul class="small">
+                            <li>UI/UX enhancements</li>
+                            <li>Performance optimizations</li>
+                            <li>Better visualization options</li>
+                            <li>Workflow improvements</li>
+                            <li>Documentation updates</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Information -->
+        <div class="card mt-4 bg-light">
+            <div class="card-body text-center">
+                <h5><i class="fas fa-envelope me-2"></i>Need Immediate Help?</h5>
+                <p class="mb-3">For urgent issues or direct communication, reach out to us:</p>
+                <div class="row justify-content-center">
+                    <div class="col-md-4 mb-2">
+                        <a href="mailto:feedback@strategicfitcanvas.com" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-envelope me-2"></i>
+                            Email Support
+                        </a>
+                    </div>
+                    <div class="col-md-4 mb-2">
+                        <a href="{{ url_for('book_call') }}" class="btn btn-outline-success w-100">
+                            <i class="fas fa-calendar-alt me-2"></i>
+                            Schedule Call
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('feedback_type').addEventListener('change', function() {
+    const type = this.value;
+    const subjectInput = document.getElementById('subject');
+    const messageTextarea = document.getElementById('message');
+    
+    // Update placeholder text based on feedback type
+    switch(type) {
+        case 'feature_request':
+            subjectInput.placeholder = 'Feature Request: [Brief description]';
+            messageTextarea.placeholder = 'Describe the feature you\'d like to see added. Include:\n- What problem it would solve\n- How you envision it working\n- Any specific requirements\n- Examples from other tools (if applicable)';
+            break;
+        case 'improvement':
+            subjectInput.placeholder = 'Improvement: [What area needs improvement]';
+            messageTextarea.placeholder = 'Describe what could be improved and how:\n- Current pain points\n- Suggested improvements\n- Expected outcomes\n- Any specific use cases';
+            break;
+        case 'bug':
+            subjectInput.placeholder = 'Bug Report: [Brief description of the issue]';
+            messageTextarea.placeholder = 'Describe the bug in detail:\n- Steps to reproduce\n- Expected behavior\n- Actual behavior\n- Browser and device information\n- Screenshots (if applicable)';
+            break;
+        case 'general':
+            subjectInput.placeholder = 'General feedback about Strategic Fit Canvas';
+            messageTextarea.placeholder = 'Share your thoughts, suggestions, or general feedback about your experience with Strategic Fit Canvas...';
+            break;
+    }
+});
+
+// Character counter for message
+document.getElementById('message').addEventListener('input', function() {
+    const maxLength = 2000;
+    const currentLength = this.value.length;
+    
+    // Create or update character counter
+    let counter = document.getElementById('char-counter');
+    if (!counter) {
+        counter = document.createElement('div');
+        counter.id = 'char-counter';
+        counter.className = 'form-text text-end';
+        this.parentNode.appendChild(counter);
+    }
+    
+    counter.textContent = `${currentLength}/${maxLength} characters`;
+    counter.className = `form-text text-end ${currentLength > maxLength ? 'text-danger' : 'text-muted'}`;
+});
+</script>
+{% endblock %}

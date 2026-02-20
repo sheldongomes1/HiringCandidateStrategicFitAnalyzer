@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Feedback Submitted - Strategic Fit Canvas{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="text-center">
+            <div class="card shadow">
+                <div class="card-body py-5">
+                    <div class="mb-4">
+                        <i class="fas fa-check-circle fa-4x text-success"></i>
+                    </div>
+                    
+                    <h1 class="h2 mb-3">Thank You for Your Feedback!</h1>
+                    <p class="lead text-muted mb-4">
+                        Your feedback has been successfully submitted and is important to us.
+                    </p>
+                    
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle me-2"></i>What happens next?</h6>
+                        <ul class="list-unstyled mb-0 text-start">
+                            <li class="mb-2"><i class="fas fa-eye me-2"></i>Our team will review your feedback within 24-48 hours</li>
+                            <li class="mb-2"><i class="fas fa-reply me-2"></i>We'll respond to you via email if a response is needed</li>
+                            <li class="mb-2"><i class="fas fa-cogs me-2"></i>Feature requests will be evaluated for our roadmap</li>
+                            <li><i class="fas fa-bug me-2"></i>Bug reports will be prioritized and fixed promptly</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-block">
+                        <a href="{{ url_for('index') }}" class="btn btn-primary">
+                            <i class="fas fa-home me-2"></i>Back to Home
+                        </a>
+                        {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Additional Actions -->
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h5>Want to help us even more?</h5>
+                    <p class="text-muted mb-3">Here are other ways you can contribute to improving Strategic Fit Canvas:</p>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            <a href="{{ url_for('feedback') }}" class="btn btn-outline-secondary w-100">
+                                <i class="fas fa-plus me-2"></i>Submit More Feedback
+                            </a>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <a href="{{ url_for('book_call') }}" class="btn btn-outline-success w-100">
+                                <i class="fas fa-calendar-alt me-2"></i>Schedule a Call
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
